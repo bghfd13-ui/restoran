@@ -3,34 +3,52 @@ const app = express()
 
 app.use(express.json())
 
-let data = {} // временное хранилище (потом можно заменить на DB)
+// =====================
+// MEMORY DATABASE
+// =====================
+const data = {}
 
-// SAVE PLAYER DATA
+// =====================
+// HEALTH CHECK
+// =====================
+app.get("/", (req, res) => {
+    res.send("Roblox Leaderboard API is running")
+})
+
+// =====================
+// SAVE PLAYER VALUE
+// =====================
 app.post("/set", (req, res) => {
     const { userId, value } = req.body
 
-    if (!userId) return res.send({ ok: false })
+    if (!userId) {
+        return res.json({ ok: false, error: "no userId" })
+    }
 
-    data[userId] = value
+    data[userId] = Number(value) || 0
 
-    res.send({ ok: true })
+    res.json({ ok: true })
 })
 
-// GET TOP 10
+// =====================
+// TOP 10 LEADERBOARD
+// =====================
 app.get("/top10", (req, res) => {
 
     const sorted = Object.entries(data)
         .sort((a, b) => b[1] - a[1])
         .slice(0, 10)
         .map(([userId, value]) => ({
-            userId: tonumber(userId),
+            userId: Number(userId),
             value: value
         }))
 
     res.json(sorted)
 })
 
-// GET TOP 100 (для тегов)
+// =====================
+// TOP 100 LEADERBOARD
+// =====================
 app.get("/top100", (req, res) => {
 
     const sorted = Object.entries(data)
@@ -45,7 +63,11 @@ app.get("/top100", (req, res) => {
     res.json(sorted)
 })
 
-const PORT = process.env.PORT || 3000
+// =====================
+// START SERVER
+// =====================
+const PORT = process.env.PORT || 10000
+
 app.listen(PORT, () => {
     console.log("Server running on port " + PORT)
 })
